@@ -6,6 +6,7 @@ import { usePrefs } from "../prefs"
 import { createStore, useStore, type Store } from "../store"
 import type { ToolDef, ToolGroup } from "../types"
 import { FeatureIcon } from "./FeatureIcon"
+import { playSfx } from "../sound"
 import "./ToolDock.css"
 
 const GROUPS: { id: ToolGroup; label: string }[] = [
@@ -39,7 +40,13 @@ const DockButton: React.FC<{ tool: ToolDef; active: boolean; hints: boolean }> =
             aria-label={label}
             aria-keyshortcuts={key ?? undefined}
             title={tip}
-            onClick={() => (tool.kind === "mode" ? toggleActiveTool(tool.id) : tool.onTrigger?.())}
+            onClick={() => {
+                // Mode tools and toggles click on or off; other actions tap
+                if (tool.kind === "mode" || tool.pressed) playSfx(on ? "toggle-off" : "toggle-on")
+                else playSfx("ui")
+                if (tool.kind === "mode") toggleActiveTool(tool.id)
+                else tool.onTrigger?.()
+            }}
         >
             <FeatureIcon icon={tool.icon} size={22} className={on ? "jicon-play" : ""} />
             {hints && key && <span className='tool-dock-key' aria-hidden='true'>{key}</span>}
@@ -53,12 +60,13 @@ export const ToolDock: React.FC = () => {
     const active = useActiveTool()
     const tableMode = useStore(tableModeStore)
     const player = useNetRole() === "player"
-    const { hints } = usePrefs()
+    const { hints, toolDock } = usePrefs()
 
     const tools = FEATURES.flatMap((f) => f.tools ?? []).filter(
         (t) => (!t.mapKinds || t.mapKinds.includes(kind)) && (!player || PLAYER_ALLOWED.tools.has(t.id))
     )
-    if (!tools.length) return null
+    // Older saved prefs have no toolDock key: shown unless switched off
+    if (!tools.length || toolDock === false) return null
 
     return (
         <nav

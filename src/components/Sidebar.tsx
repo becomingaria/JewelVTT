@@ -38,6 +38,7 @@ import {
     type BoardStyleId,
 } from "../utils/board-styles"
 import { MAP_KINDS, type MapKind } from "../features/map-kind"
+import { setPref, usePrefs } from "../features/prefs"
 import "./Sidebar.css"
 
 interface SidebarProps {
@@ -105,6 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onGridShapeChange,
 }) => {
     const [openOptions, setOpenOptions] = useState<"grid" | "tails" | null>(null)
+    const showToolDock = usePrefs().toolDock !== false
     const [showNewBoardConfirm, setShowNewBoardConfirm] = useState(false)
     const [newBoardKind, setNewBoardKind] = useState<MapKind>("freeform")
     const handleImportBoard = () => {
@@ -413,13 +415,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             <span className='toggle-icon'>
                                 <Icon name='brush' />
                             </span>
-                            <span>Tool Apron</span>
+                            <span>Paint Bar</span>
                             <span
                                 className={`toggle-switch ${
                                     showApron ? "on" : ""
                                 }`}
                                 role='switch'
                                 aria-checked={showApron}
+                            />
+                        </button>
+
+                        {/* The bar of board tools down the left edge */}
+                        <button
+                            className='sidebar-button sidebar-toggle'
+                            onClick={() => setPref("toolDock", !showToolDock)}
+                        >
+                            <span className='toggle-icon'>
+                                <Icon name='select' />
+                            </span>
+                            <span>Board Tools</span>
+                            <span
+                                className={`toggle-switch ${showToolDock ? "on" : ""}`}
+                                role='switch'
+                                aria-checked={showToolDock}
                             />
                         </button>
                     </div>

@@ -418,3 +418,53 @@
         flex-direction: column;
     }
 }
+
+/* "Hear the sounds": every sound with a play button */
+.jv-sound-list {
+    margin-top: 12px;
+}
+
+.jv-sound-list summary {
+    display: grid;
+    gap: 2px;
+    padding: 8px 0;
+    cursor: var(--cursor-pointer, pointer);
+}
+
+.jv-sound-list summary small {
+    color: var(--jv-muted, inherit);
+}
+
+.jv-sound-list ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px 12px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.jv-sound-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.jv-sound-list li span {
+    display: grid;
+    min-width: 0;
+}
+
+.jv-sound-list li small {
+    color: var(--jv-muted, inherit);
+    font-size: 12px;
+}
+
+.jv-sound-play {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    line-height: 1;
+    cursor: var(--cursor-pointer, pointer);
+}

@@ -53,6 +53,7 @@ const ExportMenu: React.FC<{
 import { Icon } from "./Icon"
 import { JewelLogo } from "./JewelLogo"
 import { MyTokenButton } from "../features/net/MyTokenButton"
+import { SoundToggle } from "../features/sfx/SoundToggle"
 import "./TopBar.css"
 
 interface TopBarProps {
@@ -446,6 +447,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 />
             )}
 
+            <SoundToggle />
             <div
                 className={`view-toggle ${viewMode === "iso" ? "is-iso" : ""}`}
                 role='radiogroup'

@@ -26,7 +26,7 @@ export const stripOpenStore: Store<boolean> = createStore(uiStore.get().stripOpe
 stripOpenStore.subscribe(() => uiStore.set((u) => ({ ...u, stripOpen: stripOpenStore.get() })))
 
 /** Small popover next to a token: hit points or conditions */
-export const popoverStore = createStore<{ kind: "hp" | "conditions"; id: string } | null>(null)
+export const popoverStore = createStore<{ kind: "hp" | "damage" | "conditions"; id: string } | null>(null)
 
 /** Character generator dialog */
 export const chargenOpenStore = createStore(false)

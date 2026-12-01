@@ -1,7 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from "react"
 import { Icon } from "../../components/Icon"
 import { setPref, usePrefs, type Prefs } from "../prefs"
-import { playSfx } from "../sound"
+import { playSfx, previewSfx, type SfxName } from "../sound"
+import { SOFT_LIBRARY, THEMED_LIST } from "../sfx/library"
 import { useStore } from "../store"
 import { THEMES } from "./themes"
 import {
@@ -236,7 +237,7 @@ const MotionPanel: React.FC<{ prefs: Prefs }> = ({ prefs }) => (
         </fieldset>
         <Switch
             label='Sound effects'
-            description='Short chiptune blips for dice, doors and turns. Off until you turn it on; nothing plays by itself.'
+            description='Soft blips for picking, placing, menus and damage, plus dice, doors and turns. Off until you turn it on (or use the speaker in the top bar).'
             checked={prefs.sound}
             onChange={(on) => {
                 setPref("sound", on)
@@ -262,7 +263,36 @@ const MotionPanel: React.FC<{ prefs: Prefs }> = ({ prefs }) => (
             disabled={!prefs.sound}
             onChange={(on) => setPref("ambient", on)}
         />
+        <SoundList />
     </>
+)
+
+/** Every sound with a play button, so you can hear what each one means */
+const SoundList: React.FC = () => (
+    <details className='jv-sound-list'>
+        <summary>
+            <strong>Hear the sounds</strong>
+            <small>What each sound means. These play even while sound is off.</small>
+        </summary>
+        <ul>
+            {[...SOFT_LIBRARY, ...THEMED_LIST].map((s) => (
+                <li key={s.name}>
+                    <button
+                        type='button'
+                        className='jv-sound-play'
+                        aria-label={`Play ${s.label}`}
+                        onClick={() => previewSfx(s.name as SfxName)}
+                    >
+                        ▶
+                    </button>
+                    <span>
+                        <strong>{s.label}</strong>
+                        <small>{s.when}</small>
+                    </span>
+                </li>
+            ))}
+        </ul>
+    </details>
 )
 
 const BehaviourPanel: React.FC<{ prefs: Prefs }> = ({ prefs }) => (

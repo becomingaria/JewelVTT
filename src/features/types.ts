@@ -64,6 +64,8 @@ export interface HumbugMenuItem {
     icon: IconName | React.ReactElement
     /** Only shown when this returns true (default: always) */
     when?: (h: Humbug) => boolean
+    /** Put it on the radial ring ahead of other features' entries (keep these few) */
+    ring?: boolean
     run: (h: Humbug) => void
 }
 

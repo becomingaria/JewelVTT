@@ -332,6 +332,7 @@ export function changeHp(id: string, delta: number) {
     if (!isToken(h) || !h.hp || !delta) return
     const hp = applyHpDelta(h.hp, delta)
     if (hp.current === h.hp.current) return
+    playSfx(hp.current < h.hp.current ? "damage" : "heal")
     updateHumbugs([{ id, changes: { hp } }])
     if (hp.current === 0 && h.hp.current > 0) {
         logEvent({ kind: "note", text: `${nameOf(h)} drops to 0 hit points` })
@@ -355,17 +356,66 @@ export function clearHp(id: string) {
     if (isToken(h) && h.hp) updateHumbugs([{ id, changes: { hp: undefined } }])
 }
 
+// ------------------------------------------------------- damage counter
+/** Damage dealt to a token so far (a plain tally, separate from hit points) */
+export function damageOf(h: Humbug | undefined): number {
+    const own = h?.ext?.tracker as { damage?: unknown } | undefined
+    const n = Number(own?.damage)
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : 0
+}
+
+/** Set a token's damage tally (0 clears it); kept in ext.tracker.damage */
+export function setDamage(id: string, total: number) {
+    const h = byId(id)
+    if (!isToken(h)) return
+    const next = Math.max(0, Math.min(9999, Math.round(total) || 0))
+    if (next === damageOf(h)) return
+    playSfx(next > damageOf(h) ? "damage" : "heal")
+    const ext = { ...(h.ext ?? {}) }
+    const own = { ...((ext.tracker as Record<string, unknown> | undefined) ?? {}) }
+    if (next) own.damage = next
+    else delete own.damage
+    if (Object.keys(own).length) ext.tracker = own
+    else delete ext.tracker
+    updateHumbugs([{ id, changes: { ext: Object.keys(ext).length ? ext : undefined } }])
+}
+
 export function toggleCondition(id: string, cond: string) {
     const h = byId(id)
     if (!isToken(h)) return
     const cur = h.conditions ?? []
     const on = cur.includes(cond)
     const conditions = on ? cur.filter((c) => c !== cond) : [...cur, cond]
+    conditionSfx(cur, conditions)
     updateHumbugs([{ id, changes: { conditions } }])
     if (!on) logEvent({ kind: "note", text: `${nameOf(h)} is ${conditionLabel(cond).toLowerCase()}` })
 }
 
+/** Dead and unconscious have their own sounds; any other new one wobbles */
+function conditionSfx(before: string[], after: string[]) {
+    const gained = after.filter((c) => !before.includes(c))
+    if (gained.includes("dead")) playSfx("dead")
+    else if (gained.includes("unconscious")) playSfx("sleep")
+    else if (gained.length) playSfx("condition")
+    else if (after.length < before.length) playSfx("condition-off")
+}
+
+/** Replace a token's conditions (logs the ones newly added) */
+export function setConditions(id: string, next: string[]) {
+    const h = byId(id)
+    if (!isToken(h)) return
+    const cur = h.conditions ?? []
+    if (cur.length === next.length && cur.every((c, i) => c === next[i])) return
+    conditionSfx(cur, next)
+    updateHumbugs([{ id, changes: { conditions: next } }])
+    for (const c of next.filter((c) => !cur.includes(c))) {
+        logEvent({ kind: "note", text: `${nameOf(h)} is ${conditionLabel(c).toLowerCase()}` })
+    }
+}
+
 export function clearConditions(id: string) {
     const h = byId(id)
-    if (isToken(h) && h.conditions?.length) updateHumbugs([{ id, changes: { conditions: [] } }])
+    if (!isToken(h) || !h.conditions?.length) return
+    playSfx("condition-off")
+    updateHumbugs([{ id, changes: { conditions: [] } }])
 }

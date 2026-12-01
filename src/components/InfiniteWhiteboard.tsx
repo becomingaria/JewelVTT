@@ -44,7 +44,7 @@ interface ViewPort {
 
 const GRID_SIZE = 32 // 32x32 pixel squares
 const MIN_ZOOM = 0.1
-const MAX_ZOOM = 5
+const MAX_ZOOM = 8
 
 interface InfiniteWhiteboardProps {
     showGridLines?: boolean

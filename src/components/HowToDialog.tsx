@@ -218,7 +218,7 @@ const SECTIONS: Section[] = [
                     <em>Drag Tails</em> picks how movement trails look.
                 </p>
                 <p>
-                    Turn on the <strong>Tool Apron</strong> in the menu to
+                    Turn on the <strong>Paint Bar</strong> in the menu to
                     paint grid squares or erase them. Choose{" "}
                     <em>Transparent</em> to paint the board bare again, and
                     use the <em>Dump</em> bucket then click the board to fill

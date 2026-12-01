@@ -21,8 +21,40 @@ export const CONDITIONS: ConditionDef[] = [
     { id: "blinded", label: "Blinded", hint: "Cannot see" },
     { id: "invisible", label: "Invisible", hint: "Cannot be seen" },
     { id: "cursed", label: "Cursed", hint: "Under a curse" },
+    { id: "unconscious", label: "Unconscious", hint: "Knocked out" },
     { id: "dead", label: "Dead", hint: "Out of the fight for good" },
 ]
+
+/** Everyday spellings that mean a listed condition */
+const CONDITION_ALIASES: Record<string, string> = {
+    unconcious: "unconscious",
+    "knocked out": "unconscious",
+    ko: "unconscious",
+    paralyzed: "paralysed",
+    blind: "blinded",
+    poison: "poisoned",
+    sleeping: "asleep",
+    afraid: "frightened",
+    scared: "frightened",
+}
+
+/**
+ * A comma-separated list ("poisoned, Hexed by the witch") → condition ids.
+ * Listed conditions match by id, label or alias (any case); anything else is
+ * kept as typed, so tables can track their own. Duplicates are dropped.
+ */
+export function parseConditions(text: string): string[] {
+    const out: string[] = []
+    for (const raw of text.split(/[,;\n]/)) {
+        const t = raw.trim().replace(/\s+/g, " ").slice(0, 40)
+        if (!t) continue
+        const key = t.toLowerCase()
+        const known = CONDITIONS.find((c) => c.id === key || c.label.toLowerCase() === key)
+        const id = known?.id ?? CONDITION_ALIASES[key] ?? t
+        if (!out.some((o) => o.toLowerCase() === id.toLowerCase())) out.push(id)
+    }
+    return out
+}
 
 export const conditionLabel = (id: string) =>
     CONDITIONS.find((c) => c.id === id)?.label ?? id

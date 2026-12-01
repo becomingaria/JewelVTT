@@ -52,6 +52,7 @@ import {
 } from "./utils/board-styles"
 import { FeatureHost } from "./features/host/FeatureHost"
 import { setUndoManager } from "./features/board-bridge"
+import { playSfx } from "./features/sound"
 import { mapKindStore, useMapKind, type MapKind } from "./features/map-kind"
 import { mapKindDefaults } from "./features/registry"
 import "./App.css"
@@ -452,6 +453,7 @@ function App() {
     const performUndo = useCallback(() => {
         const action = undoRedoManager.getUndoAction()
         if (!action) return
+        playSfx("undo")
         if (action.type === "CUSTOM") return action.undo()
 
         switch (action.type) {
@@ -546,6 +548,7 @@ function App() {
     const performRedo = useCallback(() => {
         const action = undoRedoManager.getRedoAction()
         if (!action) return
+        playSfx("redo")
         if (action.type === "CUSTOM") return action.redo()
 
         switch (action.type) {

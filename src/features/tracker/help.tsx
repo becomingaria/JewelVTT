@@ -32,6 +32,17 @@ export const HitPointsHelp: React.FC = () => (
             changes as the token is wounded, so it reads without colour too.
         </p>
         <p>
+            The heart with a slash on the right-click ring is <strong>Damage…</strong>, a running tally of damage
+            dealt that needs no hit points. −10, −5, −, +, +5 and +10 change the total at once (the arrow keys too,
+            with <kbd>Shift</kbd> for 5); type a number to set it, or <kbd>+7</kbd> to add 7. The total shows on the
+            token's corner; <strong>Reset to 0</strong> clears it.
+        </p>
+        <p>
+            Below it, <strong>Condition(s)</strong> takes a comma-separated list: listed ones like poisoned or prone,
+            or your own (&ldquo;hexed by the witch&rdquo;). A token with any condition swirls with black mist. Tick{" "}
+            <strong>Unconscious</strong> for a &ldquo;Zzz&rdquo; over it, or <strong>Dead</strong> for a red skull.
+        </p>
+        <p>
             <strong>Conditions…</strong> is a checklist: poisoned, asleep, paralysed, charmed, frightened, prone,
             blinded, invisible, cursed and dead. Each one shows as a small pixel icon above the token, with its name
             when you hover it. At 0 HP the tracker suggests marking the token dead, but leaves the call to you.

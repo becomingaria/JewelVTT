@@ -25,6 +25,14 @@ export const HeartIcon: React.FC = () => (
     </IconFrame>
 )
 
+/** Damage: a heart cut by a slash */
+export const DamageIcon: React.FC = () => (
+    <IconFrame>
+        <path d='M12 20 4.5 12.5a4.2 4.2 0 0 1 6-6L12 8l1.5-1.5a4.2 4.2 0 0 1 6 6Z' />
+        <path d='M7 17 17 5' />
+    </IconFrame>
+)
+
 /** Conditions: a swirl */
 export const SwirlIcon: React.FC = () => (
     <IconFrame>
@@ -133,6 +141,10 @@ const GLYPHS: Record<string, { color: string; rows: string[] }> = {
         color: "#c58cff",
         rows: ["########", "#......#", "#.####.#", "#.#..#.#", "#.#.##.#", "#.#....#", "#.######", "........"],
     },
+    unconscious: {
+        color: "#c9b8ff",
+        rows: ["#####...", "...#....", "..#.....", ".#......", "#####...", "....###.", ".....#..", "....###."],
+    },
     dead: {
         color: "#f4f4f4",
         rows: [".######.", "########", "#..##..#", "#..##..#", "########", ".##..##.", ".#.##.#.", "........"],
@@ -163,3 +175,31 @@ export const ConditionGlyph: React.FC<{ id: string; size?: number }> = ({ id, si
         </svg>
     )
 }
+
+/** Dead: a big red pixel skull laid over the token ('#' red, 'o' outline) */
+const SKULL = [
+    "...ooooooo...",
+    "..o#######o..",
+    ".o#########o.",
+    "o###########o",
+    "o##ooo#ooo##o",
+    "o##ooo#ooo##o",
+    "o###########o",
+    ".o####o####o.",
+    "..o#######o..",
+    "..o#o#o#o#o..",
+    "..o#######o..",
+    "...ooooooo...",
+]
+
+export const DeadSkull: React.FC = () => (
+    <svg viewBox='-0.5 -0.5 14 13' shapeRendering='crispEdges' aria-hidden='true' focusable='false'>
+        {SKULL.flatMap((row, y) =>
+            [...row].map((ch, x) =>
+                ch === "." ? null : (
+                    <rect key={`${x},${y}`} x={x} y={y} width='1' height='1' fill={ch === "#" ? "#d4141e" : "#14141c"} />
+                )
+            )
+        )}
+    </svg>
+)

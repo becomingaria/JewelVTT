@@ -58,7 +58,14 @@ files in your folder, not editing core files.**
 - `view-state.ts`: layers (`layerOf`, `useLayerState`), `useTableMode()`,
   `useActiveTool()` / `setActiveTool()`.
 - `prefs.ts`: `usePrefs()`, `useReducedMotion()`, `prefersReducedMotion()`.
-- `sound.ts`: `playSfx(name)`. It's silent unless the viewer turned sound on.
+- `sound.ts`: `playSfx(name)`. It's silent unless the viewer turned sound on
+  (Settings, or the speaker in the top bar). Interface sounds are the soft
+  "bloops" in `sfx/library.ts` (each entry says when it plays; add new ones
+  there, in C major); themed sounds (dice, doors, torches) are in
+  `dice/sfx.ts`. Selecting, placing, moving, deleting, button taps and toasts
+  already sound by themselves (`sfx/SoundWatcher.tsx`); call
+  `playSfx(name)` only for a deliberate action, and it takes priority over
+  those background sounds (`{ soft: true }` makes yours a background one).
 - Humbug fields reserved for features (`types/humbug.types.ts`): `layer`,
   `groupId`, `light`, `ext[featureId]`; tokens also have `name`, `hp`,
   `conditions`, `sizeCategory`.

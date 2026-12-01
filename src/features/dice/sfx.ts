@@ -1,19 +1,19 @@
 import { prefsStore } from "../prefs"
 import { registerSfxEngine, type SfxName } from "../sound"
+import { SOFT_SOUNDS, softRoom } from "../sfx/library"
+import { TINY, hiss, noise, note, tone, type Ctx } from "../sfx/synth"
 
 /*
- * Chiptune sound engine: square, triangle and noise voices with short
- * envelopes, plus quiet generative ambient loops. Registered with the sound
+ * Sound engine: the soft interface sounds (sfx/library.ts), themed
+ * chiptune sounds for dice, doors and torches, and quiet generative ambient
+ * loops. Registered with the sound
  * facade on load; the facade decides whether anything may play (prefs).
  *
  * The AudioContext is created lazily, on the first sound after the user has
  * interacted with the page (browsers block audio before that anyway).
  */
 
-type Ctx = AudioContext
-
 let ctx: Ctx | null = null
-let noiseBuffer: AudioBuffer | null = null
 let gestured = false
 let pendingAmbient: { id: string; volume: number } | null = null
 
@@ -44,72 +44,6 @@ function audio(): Ctx | null {
     return ctx
 }
 
-function noise(c: Ctx): AudioBuffer {
-    if (!noiseBuffer) {
-        const len = c.sampleRate * 2
-        noiseBuffer = c.createBuffer(1, len, c.sampleRate)
-        const data = noiseBuffer.getChannelData(0)
-        // 8-bit flavoured noise: sample-and-hold every few samples
-        let v = 0
-        for (let i = 0; i < len; i++) {
-            if (i % 3 === 0) v = Math.random() * 2 - 1
-            data[i] = v
-        }
-    }
-    return noiseBuffer
-}
-
-const TINY = 0.0001
-
-/** One oscillator note with a click-free attack and exponential decay */
-function tone(
-    c: Ctx,
-    out: AudioNode,
-    type: OscillatorType,
-    f0: number,
-    f1: number,
-    t: number,
-    dur: number,
-    vol: number
-) {
-    const o = c.createOscillator()
-    o.type = type
-    o.frequency.setValueAtTime(f0, t)
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur)
-    const g = c.createGain()
-    g.gain.setValueAtTime(TINY, t)
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.006)
-    g.gain.exponentialRampToValueAtTime(TINY, t + dur)
-    o.connect(g).connect(out)
-    o.start(t)
-    o.stop(t + dur + 0.03)
-}
-
-/** A burst of filtered noise */
-function hiss(
-    c: Ctx,
-    out: AudioNode,
-    t: number,
-    dur: number,
-    vol: number,
-    filter: { type: BiquadFilterType; f0: number; f1?: number; q?: number }
-) {
-    const src = c.createBufferSource()
-    src.buffer = noise(c)
-    const f = c.createBiquadFilter()
-    f.type = filter.type
-    f.Q.value = filter.q ?? 1
-    f.frequency.setValueAtTime(filter.f0, t)
-    if (filter.f1) f.frequency.exponentialRampToValueAtTime(filter.f1, t + dur)
-    const g = c.createGain()
-    g.gain.setValueAtTime(TINY, t)
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.004)
-    g.gain.exponentialRampToValueAtTime(TINY, t + dur)
-    src.connect(f).connect(g).connect(out)
-    src.start(t, Math.random() * 1.5)
-    src.stop(t + dur + 0.03)
-}
-
 /** Dice rattling on a table: a handful of clicky noise ticks */
 function rattle(c: Ctx, out: AudioNode, t: number): number {
     let at = t
@@ -122,23 +56,14 @@ function rattle(c: Ctx, out: AudioNode, t: number): number {
     return at
 }
 
-// Note frequencies (equal temperament, A4 = 440)
-const note = (semisFromA4: number) => 440 * Math.pow(2, semisFromA4 / 12)
 const C5 = note(3)
 const E5 = note(7)
 const G5 = note(10)
 const C6 = note(15)
 
+/** Themed sounds that imitate real things; the interface sounds come from sfx/library.ts */
 const SOUNDS: Record<SfxName, (c: Ctx, out: AudioNode, t: number) => void> = {
-    ui: (c, out, t) => tone(c, out, "square", 1320, 1320, t, 0.035, 0.12),
-    select: (c, out, t) => {
-        tone(c, out, "square", 660, 660, t, 0.04, 0.1)
-        tone(c, out, "square", 990, 990, t + 0.045, 0.05, 0.1)
-    },
-    place: (c, out, t) => {
-        tone(c, out, "triangle", 240, 90, t, 0.12, 0.5)
-        hiss(c, out, t, 0.05, 0.15, { type: "lowpass", f0: 900 })
-    },
+    ...SOFT_SOUNDS,
     dice: (c, out, t) => {
         const end = rattle(c, out, t)
         tone(c, out, "square", note(-2), note(-2), end, 0.07, 0.09)
@@ -174,10 +99,6 @@ const SOUNDS: Record<SfxName, (c: Ctx, out: AudioNode, t: number) => void> = {
         tone(c, out, "triangle", 120, 50, t + 0.46, 0.16, 0.5)
         hiss(c, out, t + 0.46, 0.1, 0.2, { type: "lowpass", f0: 500 })
     },
-    turn: (c, out, t) => {
-        tone(c, out, "triangle", note(3), note(3), t, 0.18, 0.35)
-        tone(c, out, "triangle", note(10), note(10), t + 0.12, 0.3, 0.3)
-    },
     page: (c, out, t) => {
         hiss(c, out, t, 0.09, 0.25, { type: "highpass", f0: 1800, f1: 5000 })
         hiss(c, out, t + 0.1, 0.07, 0.18, { type: "highpass", f0: 3000, f1: 1500 })
@@ -191,16 +112,6 @@ const SOUNDS: Record<SfxName, (c: Ctx, out: AudioNode, t: number) => void> = {
     "torch-out": (c, out, t) => {
         hiss(c, out, t, 0.5, 0.35, { type: "lowpass", f0: 3000, f1: 200 })
         tone(c, out, "triangle", 300, 60, t + 0.05, 0.4, 0.2)
-    },
-    alert: (c, out, t) => {
-        for (let i = 0; i < 2; i++) {
-            tone(c, out, "square", note(14), note(14), t + i * 0.22, 0.09, 0.09)
-            tone(c, out, "square", note(9), note(9), t + i * 0.22 + 0.1, 0.09, 0.09)
-        }
-    },
-    error: (c, out, t) => {
-        tone(c, out, "square", 180, 180, t, 0.08, 0.1)
-        tone(c, out, "square", 130, 120, t + 0.1, 0.16, 0.1)
     },
     // A soft glassy bell: two sine notes, each with a quiet inharmonic
     // overtone (what makes a bell sound like a bell), and a faint sparkle
@@ -229,7 +140,7 @@ function play(name: SfxName, volume: number) {
     const out = c.createGain()
     out.gain.value = Math.min(1, Math.max(0, volume)) * 0.8
     out.connect(c.destination)
-    make(c, out, c.currentTime + 0.01)
+    make(c, name in SOFT_SOUNDS ? softRoom(c, out) : out, c.currentTime + 0.01)
     setTimeout(() => out.disconnect(), 3000)
 }
 

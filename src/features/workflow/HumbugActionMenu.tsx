@@ -7,6 +7,7 @@ import { useReducedMotion } from "../prefs"
 import { FEATURES } from "../registry"
 import { PLAYER_ALLOWED, netRoleStore } from "../view-state"
 import { humbugName } from "./actions"
+import { ACTION_SFX, playSfx } from "../sound"
 import { MoreIcon } from "./icons"
 import { useWorkflowPrefs } from "./state"
 
@@ -57,6 +58,8 @@ const RadialMenu: React.FC<MenuProps & { humbug: Humbug; onMore: () => void }> =
     const [focused, setFocused] = useState(0)
 
     const act = (action: string) => () => {
+        const sfx = ACTION_SFX[action]
+        if (sfx) playSfx(sfx)
         onAction(action, humbug.id)
         onClose()
     }
@@ -70,8 +73,11 @@ const RadialMenu: React.FC<MenuProps & { humbug: Humbug; onMore: () => void }> =
         { id: "front", label: "Bring to front", icon: "to-front", run: act("bringToFront") },
         { id: "back", label: "Send to back", icon: "to-back", run: act("sendToBack") },
     ]
-    const extra: RingItem[] = FEATURES.flatMap((f) => f.humbugMenu ?? [])
-        .filter((m) => (!m.when || m.when(humbug)) && (!player || PLAYER_ALLOWED.menu(m.id)))
+    const offered = FEATURES.flatMap((f) => f.humbugMenu ?? []).filter(
+        (m) => (!m.when || m.when(humbug)) && (!player || PLAYER_ALLOWED.menu(m.id))
+    )
+    // Entries marked `ring` claim the first feature slots (e.g. Damage on tokens)
+    const extra: RingItem[] = [...offered.filter((m) => m.ring), ...offered.filter((m) => !m.ring)]
         .map((m) => ({
             id: m.id,
             label: m.label,
@@ -107,6 +113,12 @@ const RadialMenu: React.FC<MenuProps & { humbug: Humbug; onMore: () => void }> =
         root.style.left = `${clamp(position.x, parent.clientWidth)}px`
         root.style.top = `${clamp(position.y, parent.clientHeight)}px`
     }, [position.x, position.y, radius])
+
+    // The ring pops open; closing it without a pick makes a soft "un-pop"
+    useEffect(() => {
+        playSfx("menu-open")
+        return () => playSfx("menu-close", { soft: true })
+    }, [])
 
     useEffect(() => {
         const before = document.activeElement instanceof HTMLElement ? document.activeElement : null

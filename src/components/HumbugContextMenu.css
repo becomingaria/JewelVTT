@@ -22,6 +22,9 @@
         sans-serif;
     overflow: hidden;
     pointer-events: auto;
+    /* Long menus scroll their options; the height cap is set to fit the window */
+    display: flex;
+    flex-direction: column;
 }
 
 .humbug-context-menu-header {
@@ -33,8 +36,16 @@
     color: var(--jv-panel-fg);
 }
 
+.humbug-context-menu-header {
+    flex: none;
+}
+
 .humbug-context-menu-options {
     padding: 8px 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .humbug-context-menu-option {

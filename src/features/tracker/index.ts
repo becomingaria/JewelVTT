@@ -3,7 +3,7 @@ import type { FeatureModule } from "../types"
 import { TrackerLayer } from "./TrackerLayer"
 import { TrackerBadge } from "./TrackerBadge"
 import { CharactersHelp, DungeonTurnsHelp, HitPointsHelp, InitiativeHelp } from "./help"
-import { AddInitiativeIcon, HeartIcon, InitiativeIcon, NewCharacterIcon, SwirlIcon } from "./icons"
+import { AddInitiativeIcon, DamageIcon, HeartIcon, InitiativeIcon, NewCharacterIcon, SwirlIcon } from "./icons"
 import { chargenOpenStore, popoverStore, stripOpenStore } from "./state"
 import {
     addAllToInitiative,
@@ -99,6 +99,14 @@ export const feature: FeatureModule = {
             icon: createElement(InitiativeIcon),
             when: (h) => isToken(h) && isInInitiative(h.id),
             run: (h) => removeFromInitiative(h.id),
+        },
+        {
+            id: "tracker:damage",
+            label: "Damage…",
+            icon: createElement(DamageIcon),
+            when: isToken,
+            ring: true,
+            run: (h) => popoverStore.set({ kind: "damage", id: h.id }),
         },
         {
             id: "tracker:hp",

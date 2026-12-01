@@ -35,6 +35,8 @@ export interface Prefs {
     confirmDestructive: boolean
     /** Show hover hints and hotkey labels */
     hints: boolean
+    /** The Board Tools bar down the left edge (hotkeys work either way) */
+    toolDock: boolean
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -50,6 +52,7 @@ export const DEFAULT_PREFS: Prefs = {
     colourblindSafe: false,
     confirmDestructive: true,
     hints: true,
+    toolDock: true,
 }
 
 export const prefsStore = createPersistentStore<Prefs>("jewel:prefs", DEFAULT_PREFS)
